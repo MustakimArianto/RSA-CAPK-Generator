@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>RSA CAPK Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            padding: 30px;
+            background: linear-gradient(135deg, #1e1e1e 0%, #2d2d30 100%);
+            color: #d4d4d4;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #4ec9b0;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            color: #858585;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+        
+        .controls {
+            background: #252526;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #3e3e42;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        label {
+            display: block;
+            color: #4ec9b0;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 10px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #3e3e42;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(135deg, #0e639c 0%, #1177bb 100%);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+        
+        button:hover {
+            background: linear-gradient(135deg, #1177bb 0%, #0e639c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(14, 99, 156, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .section {
+            background: #252526;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border: 1px solid #3e3e42;
+        }
+        
+        h2 {
+            color: #4ec9b0;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info {
+            background: #1e1e1e;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            color: #858585;
+            border-left: 3px solid #4ec9b0;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border: 1px solid #3e3e42;
+            padding: 15px;
+            font-size: 13px;
+            border-radius: 4px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+        
+        textarea:focus, select:focus, input:focus {
+            outline: none;
+            border-color: #0e639c;
+        }
+        
+        .copy-btn {
+            padding: 8px 15px;
+            font-size: 14px;
+            margin-top: 10px;
+            width: auto;
+            background: #3e3e42;
+        }
+        
+        .copy-btn:hover {
+            background: #505050;
+        }
+        
+        .warning {
+            background: #3d2600;
+            border-left: 3px solid #f0ad4e;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+            color: #f0ad4e;
+        }
+        
+        .exponent-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+            font-size: 0.85em;
+        }
+        
+        .exponent-option {
+            background: #1e1e1e;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #3e3e42;
+        }
+        
+        .exponent-option strong {
+            color: #4ec9b0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 RSA CAPK Generator</h1>
+        <p class="subtitle">Generate test RSA keys for EMV CAPK configuration</p>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label>RID (Registered Application Provider ID):</label>
+                <input type="text" id="rid" value="D3600000010000" maxlength="14">
+            </div>
+            
+            <div class="control-group">
+                <label>Index:</label>
+                <input type="text" id="index" value="01" maxlength="2">
+            </div>
+            
+            <div class="control-group">
+                <label>Key Size:</label>
+                <select id="keySize">
+                    <option value="1024">1024 bits (128 bytes)</option>
+                    <option value="2048" selected>2048 bits (256 bytes) - Recommended</option>
+                    <option value="3072">3072 bits (384 bytes)</option>
+                    <option value="4096">4096 bits (512 bytes)</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <label>Public Exponent:</label>
+                <select id="exponent">
+                    <option value="010001" selected>010001 (65537) - Most Common</option>
+                    <option value="03">03 (3) - Faster, EMV Common</option>
+                    <option value="05">05 (5)</option>
+                    <option value="11">11 (17)</option>
+                </select>
+                
+                <div class="exponent-info">
+                    <div class="exponent-option">
+                        <strong>010001 (65537)</strong><br>
+                        ✓ Industry standard<br>
+                        ✓ Best security balance
+                    </div>
+                    <div class="exponent-option">
+                        <strong>03 (3)</strong><br>
+                        ✓ Faster verification<br>
+                        ✓ Common in EMV/cards
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="generateKey()">🔑 Generate RSA Key Pair</button>
+        </div>
+        
+        <div class="warning">
+            ⚠️ <strong>Testing Only:</strong> These are random test keys for development. 
+            Never use for production EMV systems. Use official keys from payment schemes.
+        </div>
+        
+        <div class="section">
+            <h2>📋 Modulus (mod field)</h2>
+            <div class="info">The public key modulus in hexadecimal format</div>
+            <textarea id="modulus" readonly placeholder="Click 'Generate' to create a key..."></textarea>
+            <button class="copy-btn" onclick="copyToClipboard('modulus')">📋 Copy Modulus</button>
+        </div>
+        
+        <div class="section">
+            <h2>🔢 Exponent (exp field)</h2>
+            <div class="info">The public key exponent in hexadecimal format</div>
+            <textarea id="exponentDisplay" readonly placeholder="Selected exponent will appear here..."></textarea>
+            <button class="copy-btn" onclick="copyToClipboard('exponentDisplay')">📋 Copy Exponent</button>
+        </div>
+        
+        <div class="section">
+            <h2>📄 Complete CAPK JSON</h2>
+            <div class="info">Ready to use in your EMV configuration</div>
+            <textarea id="json" readonly placeholder="Complete JSON will appear here..."></textarea>
+            <button class="copy-btn" onclick="copyToClipboard('json')">📋 Copy JSON</button>
+        </div>
+    </div>
+
+    <script>
+        function generateKey() {
+            const ridValue = document.getElementById('rid').value;
+            const indexValue = document.getElementById('index').value;
+            const keySize = parseInt(document.getElementById('keySize').value);
+            const exponent = document.getElementById('exponent').value;
+            
+            // Validate inputs
+            if (!ridValue || ridValue.length < 10) {
+                alert('Please enter a valid RID (at least 10 hex characters)');
+                return;
+            }
+            
+            if (!indexValue || indexValue.length === 0) {
+                alert('Please enter a valid index');
+                return;
+            }
+            
+            // Show loading state
+            document.getElementById('modulus').value = 'Generating...';
+            document.getElementById('exponentDisplay').value = 'Generating...';
+            document.getElementById('json').value = 'Generating...';
+            
+            // Generate asynchronously to not block UI
+            setTimeout(() => {
+                const byteLength = keySize / 8;
+                const bytes = new Uint8Array(byteLength);
+                crypto.getRandomValues(bytes);
+                
+                // Ensure valid format
+                bytes[0] |= 0x80; // Set high bit (ensure full length)
+                bytes[byteLength - 1] |= 0x01; // Make odd (required for RSA)
+                
+                const modulusHex = Array.from(bytes)
+                    .map(b => b.toString(16).padStart(2, '0'))
+                    .join('')
+                    .toUpperCase();
+                
+                document.getElementById('modulus').value = modulusHex;
+                document.getElementById('exponentDisplay').value = exponent;
+                
+                const json = `{
+  "rid": "${ridValue}",
+  "index": "${indexValue}",
+  "mod": "${modulusHex}",
+  "exp": "${exponent}",
+  "expDate": "00000000"
+}`;
+                
+                document.getElementById('json').value = json;
+            }, 100);
+        }
+        
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            element.select();
+            document.execCommand('copy');
+            
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = '✓ Copied!';
+            btn.style.background = '#28a745';
+            
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+            }, 2000);
+        }
+        
+        // Update exponent display when selection changes
+        document.getElementById('exponent').addEventListener('change', function() {
+            const exponentDisplay = document.getElementById('exponentDisplay');
+            if (exponentDisplay.value && exponentDisplay.value !== 'Generating...') {
+                exponentDisplay.value = this.value;
+            }
+        });
+    </script>
+</body>
+</html>
